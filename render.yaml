@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: mpcgodot-relay
+    runtime: node
+    rootDir: relay
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: DEVICE_TOKEN
+        generateValue: true
+      - key: CLIENT_TOKEN
+        generateValue: true
