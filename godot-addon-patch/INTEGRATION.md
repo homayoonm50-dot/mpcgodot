@@ -59,6 +59,8 @@ _cloud_bridge.save_config(
 
 Do not hard-code the real token in a script or commit it. A proper settings UI should use password masking and save through `save_config()`.
 
+The device token is stored in `user://godot_mcp_bridge.cfg`, outside the project repository.
+
 ## 4. Test
 
 1. Deploy the relay and set different `DEVICE_TOKEN` and `CLIENT_TOKEN` values.
@@ -67,6 +69,8 @@ Do not hard-code the real token in a script or commit it. A proper settings UI s
 4. Connect a compatible WebSocket MCP client to `wss://YOUR-HOST/client` with the client token.
 5. Send `{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}` and confirm a tools array is returned.
 
-## Important
+## Important compatibility and test status
 
-This is a patch guide, not an already-installed update. It has not been compiled or tested in Godot Android yet. The relay currently forwards raw text WebSocket frames; the remote MCP client must support this custom WebSocket JSON-RPC transport, or a separate transport adapter must be added.
+Godot 4.x `WebSocketPeer.connect_to_url()` accepts the URL and TLS options. Custom handshake headers are set through the `handshake_headers` property before connecting; they are not arguments to `connect_to_url()`.
+
+This patch has not been run inside Godot 4.7.2 on Android. The relay currently forwards raw text WebSocket frames; the remote MCP client must support this custom WebSocket JSON-RPC transport, or a separate transport adapter must be added. It is not yet a standard MCP Streamable HTTP endpoint.
