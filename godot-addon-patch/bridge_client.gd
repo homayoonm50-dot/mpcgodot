@@ -72,15 +72,14 @@ func poll(delta: float) -> void:
 	if not _enabled:
 		return
 
+	_socket.poll()
 	var state := _socket.get_ready_state()
+
 	if state == WebSocketPeer.STATE_CLOSED:
 		_retry_after -= delta
 		if _retry_after <= 0.0:
 			_connect()
 		return
-
-	_socket.poll()
-	state = _socket.get_ready_state()
 
 	if state == WebSocketPeer.STATE_OPEN:
 		_retry_delay = 2.0
@@ -92,14 +91,19 @@ func poll(delta: float) -> void:
 
 func _connect() -> Error:
 	_socket = WebSocketPeer.new()
-	var headers := PackedStringArray([
+	_socket.heartbeat_interval = 25.0
+	_socket.handshake_headers = PackedStringArray([
 		"Authorization: Bearer " + device_token
 	])
-	var err := _socket.connect_to_url(relay_url, TLSOptions.client(), false, headers)
+	var err := _socket.connect_to_url(relay_url, TLSOptions.client())
 	if err != OK:
 		_schedule_retry()
 		push_warning("MPC Godot cloud bridge connection failed: %s" % error_string(err))
 		return err
+
+	# If the handshake later fails, wait before trying again instead of retrying every editor frame.
+	_retry_after = _retry_delay
+	_retry_delay = minf(_retry_delay * 2.0, 30.0)
 	return OK
 
 
